@@ -90,7 +90,23 @@ class TinyKvFullCache(TinyKvCache):
         mask_length: int | None = None,
         mask: mx.array | str | None = None,
     ) -> tuple[mx.array, mx.array, int, Optional[mx.array]]:
-        pass
+        if self.key_values is None:
+            assert self.offset == 0
+            self.key_values = (key, value)
+            B, H, S, D = key.shape
+            self.offset = S
+            return key, value, self.offset, mask
+        else:
+            B, H, S, D = key.shape
+            assert key.shape == value.shape
+            prev_keys, prev_values = self.key_values
+            assert prev_keys.shape == (B, H, self.offset, D)
+            assert prev_values.shape == (B, H, self.offset, D)
+            new_keys = mx.concat([prev_keys, key], axis=2)
+            new_values = mx.concat([prev_values, value], axis=2)
+            self.key_values = (new_keys, new_values)
+            self.offset += S
+            return new_keys, new_values, self.offset, mask
 
     def materialize(self):
         pass

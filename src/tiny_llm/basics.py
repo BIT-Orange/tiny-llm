@@ -17,6 +17,6 @@ def linear(
     return x @ w.swapaxes(-2, -1)
 
 def silu(x: mx.array) -> mx.array:
-    sigmod = 1 / (1 + mx.exp(-mx.abs(x)))
-    sigmod = mx.where(x < 0, 1 - sigmod, sigmod)
-    return x * sigmod
+    sigmoid = 1 / (1 + mx.exp(-mx.abs(x)))
+    sigmoid = mx.where(x < 0, 1 - sigmoid, sigmoid)
+    return x * sigmoid
